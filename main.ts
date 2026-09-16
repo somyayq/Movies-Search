@@ -3,8 +3,6 @@ let movieNameRef = document.getElementById
 let searchBtn = document.getElementById("search-btn");
 let result = document.getElementById("result") as HTMLElement;
 
-const Key = "977b1add";
-
 const dot=document.getElementById("status-dot");
 const text=document.getElementById("status-text");
 
@@ -53,55 +51,68 @@ setInterval(()=>{
 
 
 
+const renderResults = (data:any) => {
+    if(data.results?.length){
+        result.innerHTML = `<div class="results-heading"><span>${data.results.length} titles</span><span>TMDB picks</span></div><div class="results-grid">${data.results.map((movie:any) => {
+            const title = movie.title || movie.name || "Untitled";
+            const date = movie.release_date || movie.first_air_date || "Release date unknown";
+            return `<div class="info">
+                <div class="poster-frame">
+                    ${movie.poster_path ? `<img src="https://image.tmdb.org/t/p/w300${movie.poster_path}" class="poster" alt="${title} poster">` : `<span class="poster-placeholder">No poster</span>`}
+                </div>
+                <div class="info-copy">
+                    <div class="card-kicker">${movie.media_type === "tv" ? "TV SERIES" : "MOVIE"}</div>
+                    <h2>${title}</h2>
+                    <div class="details"><span>${date}</span><span class="score">★ ${movie.vote_average?.toFixed(1) || "N/A"}</span></div>
+                    <p>${movie.overview || "No overview available."}</p>
+                </div>
+            </div>`;
+        }).join("")}</div>`;
+    }else{
+        result.innerHTML=`<h3 class="msg">No results found</h3>`;
+    }
+};
+
+const getTrending = () => {
+    fetch("/api/trending?time_window=day", { cache: "no-store" })
+        .then(async (resp)=>{
+            const data = await resp.json();
+            if (!resp.ok) throw new Error(data.status_message || "TMDB request failed");
+            return data;
+        })
+        .then(renderResults)
+        .catch((error: Error)=>{
+            result.innerHTML=`<h3 class="msg">${error.message}</h3>`;
+        });
+};
+
 let getMovie = () =>{
     let MovieName = movieNameRef.value;
-    let url = `https://www.omdbapi.com/?t=${MovieName}&apikey=${Key}`;
 
     if(MovieName.length <= 0){
-        result.innerHTML = `<h3 class="msg">Enter the movie name</h3>`;
+        getTrending();
     }else{
-        fetch(url)
-            .then((resp)=>resp.json())
+        fetch(`/api/search?query=${encodeURIComponent(MovieName)}`, { cache: "no-store" })
+            .then(async (resp)=>{
+                const data = await resp.json();
+                if (!resp.ok) {
+                    throw new Error(data.status_message || "TMDB request failed");
+                }
+                return data;
+            })
             .then((data:any)=>{
-            if(data.Response==="True"){
-                result.innerHTML=`<div class="info">
-                <img src="${data.Poster}" class="poster">
-                <div>
-                <h2>${data.Title}</h2>
-                <div class="rating">
-                <span>⭐</span>
-                <h4>${data.imdbRating}</h4>
-                </div>
-                <div class="details">
-                    <span>${data.Rated}</span>
-                    <span>${data.Runtime}</span>
-                    <span>${data.Year}</span>
-                </div>
-                <div class="genre">
-                    <div>${data.Genre.split(",").map((g: string) => `<div>${g.trim()}</div>`).join("")}
-                    </div>
-                </div>
-                </div>
-            </div>  
-                <h3>Plot:</h3>
-                <p>${data.Plot}</p>
-                <h3>Cast:</h3>
-                <p>${data.Actors}</p>
-                `;
-            }
-            else{
-                result.innerHTML=`<h3 class="msg">${data.Error}⭐</h3>`;
-            }
+            renderResults(data);
 
         })
-        .catch(()=>{
-            result.innerHTML=`<h3 class="msg">Error Occured</h3>`;
+        .catch((error: Error)=>{
+            result.innerHTML=`<h3 class="msg">${error.message}</h3>`;
         })
     }
 }
 
 // Changed: trigger search only on explicit user action (click/Enter), not on page load.
 searchBtn?.addEventListener("click", getMovie);
+getTrending();
 
 // Changed: keypress is deprecated; keydown is the modern keyboard event.
 window.addEventListener("keydown", (event) => {
