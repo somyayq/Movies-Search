@@ -3,6 +3,8 @@ let movieNameRef = document.getElementById
 let searchBtn = document.getElementById("search-btn");
 let result = document.getElementById("result") as HTMLElement;
 
+const AccessToken = "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiI3Y2I0MWE5OTc0NTYyMTE4MWM0NDJjNTQ2ODYyODc1MCIsIm5iZiI6MTc4OTU2MzM0Ni4xNzI5OTk5LCJzdWIiOiI2YWFhOTFkMjVhMDUzN2M1MTQ0YmNlODciLCJzY29wZXMiOlsiYXBpX3JlYWQiXSwidmVyc2lvbiI6MX0.4zTUjpsMc1Ogye1eTYwieN-EeZKz4w25Lcea3xLNy8o";
+
 const dot=document.getElementById("status-dot");
 const text=document.getElementById("status-text");
 
@@ -73,13 +75,21 @@ const renderResults = (data:any) => {
     }
 };
 
+const fetchTmdb = async (url:string) => {
+    const resp = await fetch(url, {
+        cache: "no-store",
+        headers: {
+            Accept: "application/json",
+            Authorization: `Bearer ${AccessToken}`
+        }
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.status_message || "TMDB request failed");
+    return data;
+};
+
 const getTrending = () => {
-    fetch("/api/trending?time_window=day", { cache: "no-store" })
-        .then(async (resp)=>{
-            const data = await resp.json();
-            if (!resp.ok) throw new Error(data.status_message || "TMDB request failed");
-            return data;
-        })
+    fetchTmdb("https://api.themoviedb.org/3/trending/all/day")
         .then(renderResults)
         .catch((error: Error)=>{
             result.innerHTML=`<h3 class="msg">${error.message}</h3>`;
@@ -92,14 +102,7 @@ let getMovie = () =>{
     if(MovieName.length <= 0){
         getTrending();
     }else{
-        fetch(`/api/search?query=${encodeURIComponent(MovieName)}`, { cache: "no-store" })
-            .then(async (resp)=>{
-                const data = await resp.json();
-                if (!resp.ok) {
-                    throw new Error(data.status_message || "TMDB request failed");
-                }
-                return data;
-            })
+        fetchTmdb(`https://api.themoviedb.org/3/search/movie?query=${encodeURIComponent(MovieName)}`)
             .then((data:any)=>{
             renderResults(data);
 
