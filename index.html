@@ -1,31 +1,94 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Movie Searcher</title>
-    <link rel="stylesheet" href="./index.css">
-</head>
+    <link rel="stylesheet" href="./index.css" />
+    <link rel="stylesheet" href="./node_modules/sakura-js/dist/sakura.css" />
+  </head>
 
-<body>
-    <nav class="navbar">
-    <div class="logo">CINESEARCH</div>
-    </nav>    
-    <h1 class="title">Find your <span id="cycling-text">next</span> obsession.</h1>
-    <div class="container">
+  <body>
+      <nav class="navbar">
+        <div class="logo">CINESEARCH</div>
+      </nav>
+      <h1 class="title">
+        Find your <span id="cycling-text">next</span> obsession.
+      </h1>
+      <div class="container">
         <div class="search-controls">
-            <div class="search-container">
-                <input type="text" id="movie-name" placeholder="Search movies, directors, or actors">
-            </div>
-            <button id="search-btn">Search</button>
+          <div class="search-container">
+            <input
+              type="text"
+              id="movie-name"
+              placeholder="Search movies, directors, or actors"
+            />
+          </div>
+          <button id="search-btn">Search</button>
         </div>
         <div id="result"></div>
-    </div>
-    
-    <div class="status-container">
+      </div>
+
+      <dialog id="movie-dialog" class="movie-dialog" aria-labelledby="movie-dialog-title">
+        <button
+          type="button"
+          id="close-movie-dialog"
+          class="dialog-close"
+          aria-label="Close movie details"
+        >
+          &times;
+        </button>
+        <p id="movie-dialog-status" class="dialog-status" role="status" aria-live="polite"></p>
+        <section id="movie-dialog-details" hidden>
+          <div class="dialog-movie-summary">
+            <img id="movie-dialog-poster" class="dialog-poster" alt="" />
+            <div>
+              <div id="movie-dialog-type" class="card-kicker"></div>
+              <h2 id="movie-dialog-title"></h2>
+              <p id="movie-dialog-meta" class="dialog-meta"></p>
+              <p id="movie-dialog-overview" class="dialog-overview"></p>
+            </div>
+          </div>
+          <section class="dialog-availability">
+            <h3>Where to watch (all countries)</h3>
+            <div id="watch-regions" class="watch-regions"></div>
+            <p class="availability-credit">
+              Streaming availability data provided by
+              <a href="https://www.justwatch.com/" target="_blank" rel="noopener noreferrer">
+                JustWatch
+              </a>.
+            </p>
+          </section>
+        </section>
+      </dialog>
+
+      <div class="status-container">
         <span class="dot" id="status-dot"></span>
         <span id="status-text">Live</span>
-    </div>
-    <script type="module" src="./dist/main.js?v=6"></script>
-</body>
+      </div>
+      <script src="./node_modules/sakura-js/dist/sakura.js"></script>
+      <script>
+        new Sakura("body", {
+          colors: [
+            {
+              gradientColorStart: "rgba(255, 183, 197, 0.9)",
+              gradientColorEnd: "rgba(255, 197, 208, 0.9)",
+              gradientColorDegree: 120,
+            },
+            {
+              gradientColorStart: "rgba(255, 189, 189)",
+              gradientColorEnd: "rgba(227, 170, 181)",
+              gradientColorDegree: 120,
+            },
+            {
+              gradientColorStart: "rgba(212, 152, 163)",
+              gradientColorEnd: "rgba(242, 185, 196)",
+              gradientColorDegree: 120,
+            },
+          ],
+        });
+      </script>
+      <script src="./api-config.js"></script>
+      <script type="module" src="./dist/main.js?v=7"></script>
+  </body>
 </html>

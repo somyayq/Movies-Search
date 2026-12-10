@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: movies-search-tmdb-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.18.0
+      - key: NODE_ENV
+        value: production
+      - key: TMDB_ACCESS_TOKEN
+        sync: false
+      - key: ALLOWED_ORIGIN
+        value: https://somyayq.github.io
+      - key: SERVE_STATIC
+        value: "false"

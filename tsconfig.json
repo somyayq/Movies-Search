@@ -1,10 +1,13 @@
 {
   "compilerOptions": {
     "target": "ES6",
-    "lib": ["dom", "ES6"],
+    "lib": ["dom", "ES2021"],
     "strict": false,
     "module":"ES2015",
+    "moduleResolution": "bundler",
+    "types": [],
     "outDir": "./dist"
+    
   },
   "include": ["main.ts","key.ts"]
 }
