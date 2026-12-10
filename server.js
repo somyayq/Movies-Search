@@ -24,14 +24,8 @@ const staticFiles = new Map([
   ["/index.css", "index.css"],
   ["/api-config.js", "api-config.js"],
   ["/dist/main.js", "dist/main.js"],
-  [
-    "/node_modules/sakura-js/dist/sakura.js",
-    "node_modules/sakura-js/dist/sakura.js",
-  ],
-  [
-    "/node_modules/sakura-js/dist/sakura.css",
-    "node_modules/sakura-js/dist/sakura.css",
-  ],
+  ["/vendor/sakura.min.js", "vendor/sakura.min.js"],
+  ["/vendor/sakura.min.css", "vendor/sakura.min.css"],
 ]);
 
 const contentTypes = new Map([
